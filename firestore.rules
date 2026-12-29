@@ -1,0 +1,101 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isConnectedPartner(userId) {
+      let targetUser = get(/databases/$(database)/documents/users/$(userId)).data;
+      let coupleId = targetUser.coupleId;
+      return isSignedIn()
+        && coupleId != null
+        && exists(/databases/$(database)/documents/couples/$(coupleId))
+        && get(/databases/$(database)/documents/couples/$(coupleId)).data.connectionStatus == 'connected'
+        && request.auth.uid in get(/databases/$(database)/documents/couples/$(coupleId)).data.memberIds
+        && userId in get(/databases/$(database)/documents/couples/$(coupleId)).data.memberIds;
+    }
+
+    function isValidUserCreate(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'timezone',
+          'coupleId',
+          'createdAt',
+          'updatedAt',
+          'accountStatus',
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'profileImage',
+          'timezone',
+          'coupleId',
+          'createdAt',
+          'updatedAt',
+          'accountStatus',
+        ])
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && (data.profileImage == null || data.profileImage is string)
+        && data.timezone is string
+        && data.timezone.size() >= 1
+        && data.coupleId == null
+        && data.accountStatus == 'active';
+    }
+
+    function isValidUserUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let data = request.resource.data;
+      return changed.hasOnly(['displayName', 'profileImage', 'timezone', 'updatedAt'])
+        && !changed.hasAny(['uid', 'email', 'coupleId', 'createdAt', 'accountStatus'])
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && (data.profileImage == null || data.profileImage is string)
+        && data.timezone is string
+        && data.timezone.size() >= 1;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isConnectedPartner(userId);
+      allow create: if isOwner(userId) && isValidUserCreate(userId);
+      allow update: if isOwner(userId) && isValidUserUpdate();
+      allow delete: if isOwner(userId);
+    }
+
+    match /partnerInvitations/{invitationId} {
+      allow read: if isSignedIn()
+        && (resource.data.senderId == request.auth.uid
+          || resource.data.recipientId == request.auth.uid);
+      // All invitation mutations are handled exclusively by Cloud Functions.
+      allow write: if false;
+    }
+
+    match /couples/{coupleId} {
+      allow read: if isSignedIn()
+        && resource.data.memberIds is list
+        && resource.data.memberIds.size() <= 2
+        && request.auth.uid in resource.data.memberIds
+        && resource.data.connectionStatus == 'connected';
+      // Couple creation, membership, and disconnection are handled exclusively by Cloud Functions.
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

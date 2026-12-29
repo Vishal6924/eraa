@@ -1,0 +1,20 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="roseGrad" x1="40" y1="44" x2="156" y2="212" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8B8A5"/>
+      <stop offset="55%" stop-color="#D97B8B"/>
+      <stop offset="100%" stop-color="#C46273"/>
+    </linearGradient>
+    <linearGradient id="sageGrad" x1="100" y1="44" x2="216" y2="212" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C8DAC3"/>
+      <stop offset="55%" stop-color="#A8BFA3"/>
+      <stop offset="100%" stop-color="#7D9977"/>
+    </linearGradient>
+  </defs>
+  <!-- Left partner abstract arc -->
+  <path d="M128 206C84 180 48 142 48 98C48 70 69 50 95 50C112 50 124 60 128 72C132 84 128 102 116 116C104 130 104 152 118 168L128 179" stroke="url(#roseGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right partner abstract arc -->
+  <path d="M128 206C172 180 208 142 208 98C208 70 187 50 161 50C144 50 132 60 128 72C124 84 128 102 140 116C152 130 152 152 138 168L128 179" stroke="url(#sageGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Central connection spark -->
+  <circle cx="128" cy="142" r="10" fill="#D97B8B"/>
+</svg>

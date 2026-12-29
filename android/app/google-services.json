@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "140873791721",
+    "project_id": "togetherly-60a63",
+    "storage_bucket": "togetherly-60a63.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140873791721:android:fc8f37135a6f4803851878",
+        "android_client_info": {
+          "package_name": "com.example.togetherly"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "140873791721-lb6n7d0h0vrjvf3nb9rpgcf54a9ke78l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDtuYqfFv7QY3QfziIaQ8oqRWxtvYzzI2k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "140873791721-lb6n7d0h0vrjvf3nb9rpgcf54a9ke78l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
